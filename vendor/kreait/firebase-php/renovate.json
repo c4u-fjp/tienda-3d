@@ -1,0 +1,63 @@
+{
+    "$schema": "https://docs.renovatebot.com/renovate-schema.json",
+    "extends": [
+        "local>beste/renovate-config:lang-php.json"
+    ],
+    "customManagers": [
+        {
+            "customType": "regex",
+            "description": "Update Python in Read the Docs builds",
+            "managerFilePatterns": ["/^\\.readthedocs\\.ya?ml$/"],
+            "matchStrings": [
+                "(?:^|\\r?\\n)[ \\t]+python:[ \\t]+[\"']?(?<currentValue>\\d+\\.\\d+)[\"']?[ \\t]*(?:#[^\\r\\n]*)?(?:\\r?\\n|$)"
+            ],
+            "depNameTemplate": "python",
+            "datasourceTemplate": "python-version",
+            "versioningTemplate": "pep440"
+        },
+        {
+            "customType": "regex",
+            "description": "Update Firebase CLI standalone binary in CI workflows",
+            "managerFilePatterns": ["/^\\.github\\/workflows\\/[^/]+\\.ya?ml$/"],
+            "matchStrings": [
+                "FIREBASE_TOOLS_VERSION:[ \\t]+[\"']?(?<currentValue>v\\d+\\.\\d+\\.\\d+)[\"']?\\r?\\n[ \\t]+FIREBASE_TOOLS_SHA256:[ \\t]+[\"']?(?<currentDigest>[0-9a-f]{64})[\"']?"
+            ],
+            "depNameTemplate": "firebase/firebase-tools",
+            "datasourceTemplate": "github-release-attachments",
+            "versioningTemplate": "semver",
+            "depTypeTemplate": "uses-with"
+        }
+    ],
+    "packageRules": [
+        {
+            "description": "Automerge docs Python tooling minor and patch updates",
+            "matchFileNames": ["docs/pyproject.toml", "docs/uv.lock"],
+            "matchManagers": ["pep621"],
+            "matchUpdateTypes": ["minor", "patch"],
+            "automerge": true,
+            "dependencyDashboardCategory": "📚 Docs"
+        },
+        {
+            "description": "Require manual merge for pre-1.0 docs Python tooling minor updates",
+            "matchFileNames": ["docs/pyproject.toml", "docs/uv.lock"],
+            "matchManagers": ["pep621"],
+            "matchCurrentVersion": "/^[~^>=<\\s]*v?0\\./",
+            "matchUpdateTypes": ["minor"],
+            "automerge": false
+        },
+        {
+            "description": "Update the docs Python minimum and build runtime together for manual review",
+            "matchFileNames": ["docs/.python-version", "docs/pyproject.toml", ".readthedocs.yaml", ".readthedocs.yml"],
+            "matchManagers": ["pep621", "pyenv", "custom.regex"],
+            "matchDatasources": ["python-version"],
+            "matchPackageNames": ["python"],
+            "extractVersion": "^(?<version>\\d+\\.\\d+)(?:\\.\\d+)?$",
+            "rangeStrategy": "bump",
+            "groupName": "Docs Python",
+            "groupSlug": "docs-python",
+            "minimumReleaseAge": null,
+            "automerge": false,
+            "dependencyDashboardCategory": "📚 Docs"
+        }
+    ]
+}
